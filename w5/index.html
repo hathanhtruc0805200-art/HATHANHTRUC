@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full bg-[#F4F1EA]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雲端心電感應 Telepathy Game</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        morandi: {
+                            base: '#F4F1EA',      // 溫和灰白底色
+                            card: '#E8E3D9',      // 卡片底色
+                            slate: '#6B7A82',     // 莫蘭迪藍灰
+                            sage: '#8A9A86',      // 莫蘭迪鼠尾草綠
+                            rose: '#B88B88',      // 莫蘭迪乾燥玫瑰
+                            sand: '#D4C5B9',      // 莫蘭迪沙色
+                            charcoal: '#3D405B',  // 深色質感字體
+                            accent: '#9A8C98',    // 莫蘭迪紫灰
+                            highlight: '#E07A5F'  // 默契成功亮色
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'PingFang TC', 'Microsoft JhengHei', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 3D 翻牌動畫 CSS */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        
+        /* 極簡捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F1EA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4C5B9;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="h-full text-morandi-charcoal font-sans antialiased flex flex-col justify-between selection:bg-morandi-sage selection:text-white">
+
+    <!-- 頂部導覽 -->
+    <header class="w-full max-w-5xl mx-auto px-4 py-4 flex justify-between items-center border-b border-morandi-sand/50">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="location.reload()">
+            <div class="w-9 h-9 rounded-xl bg-morandi-sage text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight leading-tight">雲端心電感應</h1>
+                <p class="text-xs text-morandi-slate">Telepathy Game • Notion Style</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <!-- 網路 / 同步狀態標籤 -->
+            <span id="sync-status" class="text-xs px-2.5 py-1 rounded-full bg-morandi-sand/40 text-morandi-slate flex items-center gap-1.5 transition-all">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>連線中</span>
+            </span>
+
+            <!-- 設定 API 視窗按鈕 -->
+            <button onclick="openConfigModal()" class="p-2 text-morandi-slate hover:text-morandi-charcoal hover:bg-morandi-sand/30 rounded-lg transition" title="檢視與設定 API">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區塊 -->
+    <main class="w-full max-w-5xl mx-auto px-4 py-6 flex-1 flex flex-col justify-center">
+
+        <!-- 視圖 1: 登入 / 建立房間 -->
+        <div id="view-login" class="max-w-md mx-auto w-full bg-white/70 backdrop-blur-md p-8 rounded-2xl shadow-sm border border-morandi-sand/60 space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl font-bold tracking-tight">進入心電感應戰場</h2>
+                <p class="text-sm text-morandi-slate">輸入房間代碼與暱稱，考驗你們的默契吧！</p>
+            </div>
+
+            <form id="form-join" onsubmit="handleJoin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-morandi-slate uppercase tracking-wider mb-1.5">玩家暱稱</label>
+                    <input type="text" id="input-username" required placeholder="例如: 小明" 
+                           class="w-full px-4 py-2.5 bg-morandi-base/50 border border-morandi-sand focus:border-morandi-sage focus:ring-1 focus:ring-morandi-sage rounded-xl outline-none transition text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-morandi-slate uppercase tracking-wider mb-1.5">房間代碼</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-roomcode" required placeholder="例如: 8888" 
+                               class="flex-1 px-4 py-2.5 bg-morandi-base/50 border border-morandi-sand focus:border-morandi-sage focus:ring-1 focus:ring-morandi-sage rounded-xl outline-none uppercase font-mono tracking-wider transition text-sm">
+                        <button type="button" onclick="generateRandomRoom()" class="px-3 py-2.5 bg-morandi-sand/40 hover:bg-morandi-sand/70 text-morandi-charcoal text-xs rounded-xl font-medium transition">
+                            隨機
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 space-y-2">
+                    <button type="submit" class="w-full py-3 bg-morandi-sage hover:bg-morandi-sage/90 text-white font-medium rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>加入房間</span>
+                    </button>
+                    
+                    <button type="button" onclick="handleCreateAsHost()" class="w-full py-2.5 bg-morandi-sand/30 hover:bg-morandi-sand/50 text-morandi-charcoal text-xs font-medium rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-600/80"></i>
+                        <span>我是房主，建立新房間</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 視圖 2: 遊戲主房間 -->
+        <div id="view-room" class="hidden space-y-6">
+            
+            <!-- 房間資訊與狀態橫幅 -->
+            <div class="bg-white/80 backdrop-blur-md p-6 rounded-2xl border border-morandi-sand/60 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold tracking-wider px-2 py-0.5 rounded bg-morandi-sand/40 text-morandi-slate">ROOM</span>
+                        <span id="display-room-code" class="font-mono font-bold text-xl tracking-wider text-morandi-charcoal">----</span>
+                        <button onclick="copyRoomCode()" class="text-xs text-morandi-slate hover:text-morandi-charcoal p-1" title="複製房號">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <span id="display-game-status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-morandi-sand/40 text-morandi-slate font-medium">
+                            setup
+                        </span>
+                    </div>
+                    <h2 id="display-topic" class="text-2xl font-bold text-morandi-charcoal tracking-tight">等待房主出題中...</h2>
+                </div>
+
+                <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-xs text-morandi-slate">當前身分</div>
+                        <div id="display-identity" class="font-medium text-sm">玩家</div>
+                    </div>
+                    <button onclick="leaveRoom()" class="text-xs text-morandi-rose border border-morandi-rose/30 px-3 py-1.5 rounded-lg hover:bg-morandi-rose/10 transition">
+                        離開房間
+                    </button>
+                </div>
+            </div>
+
+            <!-- 玩家填答卡 -->
+            <div id="player-input-card" class="bg-morandi-card/50 p-6 rounded-2xl border border-morandi-sand/60 space-y-3">
+                <label class="block text-xs font-semibold text-morandi-slate uppercase tracking-wider">您的心電感應答案</label>
+                <div class="flex gap-2">
+                    <input type="text" id="input-answer" placeholder="請輸入答案..." 
+                           class="flex-1 px-4 py-3 bg-white border border-morandi-sand focus:border-morandi-sage focus:ring-1 focus:ring-morandi-sage rounded-xl outline-none transition">
+                    <button onclick="submitAnswer()" class="px-6 py-3 bg-morandi-slate hover:bg-morandi-slate/90 text-white font-medium rounded-xl transition shrink-0 shadow-sm">
+                        送出答案
+                    </button>
+                </div>
+                <p id="answer-status-msg" class="text-xs text-morandi-sage font-medium hidden">
+                    <i class="fa-solid fa-circle-check"></i> 答案已成功送出！請等待開牌。
+                </p>
+            </div>
+
+            <!-- 隱藏房主控制台開關區塊 -->
+            <div class="flex justify-between items-center px-1">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-morandi-slate uppercase tracking-wider">玩家回答狀況</h3>
+                    <span id="player-count" class="text-xs px-2 py-0.5 rounded-full bg-morandi-sand/50 text-morandi-charcoal font-medium">0 人</span>
+                </div>
+
+                <!-- 隱藏控制台按鈕 -->
+                <button id="toggle-host-btn" onclick="toggleHostConsole()" class="text-xs text-morandi-slate/40 hover:text-morandi-slate transition px-2 py-1 rounded flex items-center gap-1" title="切換房主管理面版">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span id="host-btn-label">開啟房主控制</span>
+                </button>
+            </div>
+
+            <!-- 房主控制台區域 (受隱藏開關控制) -->
+            <div id="host-console" class="hidden bg-morandi-slate/10 p-5 rounded-2xl border border-morandi-slate/20 space-y-4">
+                <div class="flex items-center justify-between border-b border-morandi-slate/10 pb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-morandi-slate flex items-center gap-1.5">
+                        <i class="fa-solid fa-crown text-amber-600"></i> 房主專屬控制台 (Host Console)
+                    </span>
+                    <span class="text-xs text-morandi-slate">當前狀態: <b id="host-reveal-status">setup</b></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <!-- 出題輸入框 (set_question) -->
+                    <div class="md:col-span-8 flex gap-2">
+                        <input type="text" id="input-new-topic" placeholder="請輸入新題目 (例: 說到夏天會想到什麼？)" 
+                               class="flex-1 px-4 py-2 bg-white border border-morandi-sand rounded-xl text-sm outline-none focus:border-morandi-slate">
+                        <button onclick="setQuestion()" class="px-4 py-2 bg-morandi-slate text-white text-sm font-medium rounded-xl hover:bg-morandi-slate/90 transition shrink-0">
+                            發布題目
+                        </button>
+                    </div>
+
+                    <!-- 操作按鈕群 (reveal, reset) -->
+                    <div class="md:col-span-4 flex gap-2">
+                        <button onclick="triggerReveal()" class="flex-1 py-2 bg-morandi-rose hover:bg-morandi-rose/90 text-white text-sm font-medium rounded-xl transition shadow-sm flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-eye"></i> 開牌 (Reveal)
+                        </button>
+                        <button onclick="resetGame()" class="px-3 py-2 bg-morandi-sand/50 hover:bg-morandi-sand text-morandi-charcoal text-sm font-medium rounded-xl transition" title="重置回合 (Reset)">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D 翻牌展示區 (Cards Grid) -->
+            <div id="cards-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pt-2">
+                <!-- 牌卡由 Vanilla JS 動態渲染 -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full max-w-5xl mx-auto px-4 py-4 text-center text-xs text-morandi-slate border-t border-morandi-sand/40">
+        雲端心電感應 &copy; Notion Minimalist Edition • Morandi Palette
+    </footer>
+
+    <!-- Modal: API 設定 Modal -->
+    <div id="modal-config" class="fixed inset-0 bg-black/30 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full space-y-4 shadow-xl border border-morandi-sand">
+            <h3 class="text-lg font-bold text-morandi-charcoal">系統與 API 設定</h3>
+            <p class="text-xs text-morandi-slate">當前串接之 Google Apps Script Web App Endpoint：</p>
+            
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-morandi-slate uppercase">GAS Web App URL</label>
+                <input type="url" id="input-gas-url" 
+                       class="w-full px-3 py-2 bg-morandi-base/50 border border-morandi-sand rounded-xl text-xs outline-none focus:border-morandi-sage font-mono">
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfigModal()" class="px-4 py-2 bg-morandi-sand/30 hover:bg-morandi-sand/60 text-xs font-medium rounded-xl transition">取消</button>
+                <button onclick="saveConfigModal()" class="px-4 py-2 bg-morandi-sage text-white text-xs font-medium rounded-xl hover:bg-morandi-sage/90 transition">儲存設定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 全域邏輯與 GAS 串接 -->
+    <script>
+        // 後端與試算表相關配置
+        const SHEET_NAME = 'TelepathyData';
+        let GAS_API_URL = localStorage.getItem('TELEPATHY_GAS_URL') || "https://script.google.com/macros/s/AKfycbzwXJQwgMdxQ4OwzwdMNvHARcf2bnS5vJ_be1HnEIcGCMhGhCtwL0UegSfqf7OGyKpZPQ/exec";
+
+        // 全域遊戲狀態
+        let gameState = {
+            roomCode: '',
+            username: '',
+            isHost: false,
+            status: 'setup',     // "setup" | "playing" | "revealed"
+            question: '',
+            answers: {},         // { playerName: answer }
+            pollingTimer: null
+        };
+
+        // 本地 Mock 資料庫 (後端連線異常時自動備援)
+        let localMockDatabase = JSON.parse(localStorage.getItem('TELEPATHY_MOCK_DB') || '{}');
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('input-gas-url').value = GAS_API_URL;
+            generateRandomRoom();
+            
+            // 網址若帶有 ?room= 參數自動填入
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomParam = urlParams.get('room');
+            if (roomParam) {
+                document.getElementById('input-roomcode').value = roomParam;
+            }
+        });
+
+        // 隨機產生 4 位數房號
+        function generateRandomRoom() {
+            const code = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('input-roomcode').value = code;
+        }
+
+        // 加入房間 (以一般玩家身分)
+        function handleJoin(e) {
+            if(e) e.preventDefault();
+            const name = document.getElementById('input-username').value.trim();
+            const room = document.getElementById('input-roomcode').value.trim();
+
+            if (!name || !room) {
+                alert('請填寫暱稱與房間代碼！');
+                return;
+            }
+
+            gameState.username = name;
+            gameState.roomCode = room;
+            gameState.isHost = false;
+
+            enterRoom();
+        }
+
+        // 建立房間 (以房主身分)
+        function handleCreateAsHost() {
+            const name = document.getElementById('input-username').value.trim() || '房主';
+            let room = document.getElementById('input-roomcode').value.trim();
+            if(!room) {
+                room = Math.floor(1000 + Math.random() * 9000).toString();
+            }
+
+            gameState.username = name;
+            gameState.roomCode = room;
+            gameState.isHost = true;
+
+            enterRoom();
+        }
+
+        // 進入遊戲房間 & 開始 Polling
+        function enterRoom() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-room').classList.remove('hidden');
+
+            document.getElementById('display-room-code').innerText = gameState.roomCode;
+            document.getElementById('display-identity').innerText = gameState.isHost ? '房主 (Host)' : '玩家';
+
+            if (gameState.isHost) {
+                document.getElementById('host-console').classList.remove('hidden');
+                document.getElementById('host-btn-label').innerText = '隱藏房主控制';
+            } else {
+                document.getElementById('host-console').classList.add('hidden');
+                document.getElementById('host-btn-label').innerText = '開啟房主控制';
+            }
+
+            // 立即連線同步並開啟 2 秒輪詢 (Polling)
+            syncData();
+            if (gameState.pollingTimer) clearInterval(gameState.pollingTimer);
+            gameState.pollingTimer = setInterval(syncData, 2000);
+        }
+
+        // 離開房間
+        function leaveRoom() {
+            if (gameState.pollingTimer) clearInterval(gameState.pollingTimer);
+            document.getElementById('view-room').classList.add('hidden');
+            document.getElementById('view-login').classList.remove('hidden');
+            gameState.roomCode = '';
+        }
+
+        // 隱藏房主控制台開關
+        function toggleHostConsole() {
+            const consoleEl = document.getElementById('host-console');
+            const labelEl = document.getElementById('host-btn-label');
+            if (consoleEl.classList.contains('hidden')) {
+                consoleEl.classList.remove('hidden');
+                labelEl.innerText = '隱藏房主控制';
+            } else {
+                consoleEl.classList.add('hidden');
+                labelEl.innerText = '開啟房主控制';
+            }
+        }
+
+        // 玩家提交答案 (action: "submit_answer")
+        async function submitAnswer() {
+            const ansInput = document.getElementById('input-answer');
+            const answer = ansInput.value.trim();
+
+            if (!answer) {
+                alert('請輸入答案再送出！');
+                return;
+            }
+
+            await sendPostRequest({
+                action: 'submit_answer',
+                room: gameState.roomCode,
+                playerName: gameState.username,
+                answer: answer
+            });
+
+            document.getElementById('answer-status-msg').classList.remove('hidden');
+            syncData();
+        }
+
+        // 房主發布新題目 (action: "set_question")
+        async function setQuestion() {
+            const topicInput = document.getElementById('input-new-topic');
+            const question = topicInput.value.trim();
+            if (!question) {
+                alert('請輸入題目內容');
+                return;
+            }
+
+            await sendPostRequest({
+                action: 'set_question',
+                room: gameState.roomCode,
+                question: question
+            });
+
+            topicInput.value = '';
+            syncData();
+        }
+
+        // 房主開牌 (action: "reveal")
+        async function triggerReveal() {
+            await sendPostRequest({
+                action: 'reveal',
+                room: gameState.roomCode
+            });
+            syncData();
+        }
+
+        // 房主重置回合 (action: "reset")
+        async function resetGame() {
+            await sendPostRequest({
+                action: 'reset',
+                room: gameState.roomCode
+            });
+            document.getElementById('input-answer').value = '';
+            document.getElementById('answer-status-msg').classList.add('hidden');
+            syncData();
+        }
+
+        // GET 輪詢資料同步
+        async function syncData() {
+            if (!gameState.roomCode) return;
+
+            let data = null;
+
+            if (GAS_API_URL) {
+                try {
+                    const res = await fetch(`${GAS_API_URL}?room=${encodeURIComponent(gameState.roomCode)}`);
+                    if (res.ok) {
+                        data = await res.json();
+                    } else {
+                        throw new Error('API Response Error');
+                    }
+                } catch (err) {
+                    console.warn("GAS GET 請求異常，切換至 Mock 備援模式", err);
+                    data = getMockData(gameState.roomCode);
+                }
+            } else {
+                data = getMockData(gameState.roomCode);
+            }
+
+            if (data) {
+                updateUI(data);
+            }
+        }
+
+        // POST 請求輔助涵式
+        async function sendPostRequest(payload) {
+            if (GAS_API_URL) {
+                try {
+                    await fetch(GAS_API_URL, {
+                        method: 'POST',
+                        mode: 'no-cors', // 處理跨網域 GAS 導向
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                } catch (e) {
+                    console.error("POST 失敗，降級至 Mock Database", e);
+                    updateMockData(payload);
+                }
+            } else {
+                updateMockData(payload);
+            }
+        }
+
+        // UI 渲染與 3D 翻牌動畫觸發
+        function updateUI(data) {
+            gameState.status = data.status || 'setup';
+            gameState.question = data.question || (gameState.status === 'setup' ? '等待房主出題中...' : '題目載入中...');
+            gameState.answers = data.answers || {};
+
+            // 確保當前玩家被登錄至 answers 字典中（即使尚未填答）
+            if (gameState.username && gameState.answers[gameState.username] === undefined) {
+                gameState.answers[gameState.username] = "";
+            }
+
+            // 更新題目與狀態文字
+            document.getElementById('display-topic').innerText = gameState.question;
+            document.getElementById('host-reveal-status').innerText = gameState.status;
+            
+            const badgeEl = document.getElementById('display-game-status-badge');
+            badgeEl.innerText = gameState.status.toUpperCase();
+            if(gameState.status === 'revealed') {
+                badgeEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-morandi-rose/30 text-morandi-rose font-bold";
+            } else if(gameState.status === 'playing') {
+                badgeEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-morandi-sage/30 text-morandi-sage font-bold";
+            } else {
+                badgeEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-morandi-sand/50 text-morandi-slate font-medium";
+            }
+
+            const playerNames = Object.keys(gameState.answers);
+            document.getElementById('player-count').innerText = `${playerNames.length} 人`;
+
+            // 計算重複答案 (默契成功配對)
+            const isRevealed = gameState.status === 'revealed';
+            const answerCounts = {};
+            if (isRevealed) {
+                Object.values(gameState.answers).forEach(ans => {
+                    if (ans && ans.trim()) {
+                        const key = ans.trim().toLowerCase();
+                        answerCounts[key] = (answerCounts[key] || 0) + 1;
+                    }
+                });
+            }
+
+            // 渲染 3D 卡牌 Grid
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            playerNames.forEach(name => {
+                const ans = gameState.answers[name] || '';
+                const isMatch = isRevealed && ans && answerCounts[ans.trim().toLowerCase()] > 1;
+                const cardEl = createCardElement(name, ans, isRevealed, isMatch);
+                container.appendChild(cardEl);
+            });
+        }
+
+        // 產生 3D 卡牌 DOM Element
+        function createCardElement(name, answer, isRevealed, isMatch) {
+            const cardWrapper = document.createElement('div');
+            cardWrapper.className = 'w-full h-44 perspective-1000';
+
+            const inner = document.createElement('div');
+            inner.className = `relative w-full h-full transform-style-3d rounded-2xl shadow-sm border border-morandi-sand/80 ${isRevealed ? 'rotate-y-180' : ''}`;
+
+            // 卡牌正面 (蓋牌狀態)
+            const front = document.createElement('div');
+            front.className = 'absolute inset-0 w-full h-full backface-hidden bg-white/90 rounded-2xl p-4 flex flex-col justify-between items-center text-center border border-morandi-sand/40';
+            front.innerHTML = `
+                <div class="w-full flex justify-between items-center text-xs text-morandi-slate">
+                    <span class="font-mono"><i class="fa-solid fa-lock text-morandi-sand"></i></span>
+                    <span class="w-2.5 h-2.5 rounded-full ${answer ? 'bg-morandi-sage' : 'bg-morandi-sand/50'}" title="${answer ? '已送出答案' : '未送出'}"></span>
+                </div>
+                <div class="space-y-1">
+                    <div class="w-10 h-10 rounded-full bg-morandi-sand/30 mx-auto flex items-center justify-center text-morandi-slate">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="font-bold text-sm text-morandi-charcoal truncate max-w-[120px]">${escapeHtml(name)}</div>
+                </div>
+                <div class="text-[11px] text-morandi-slate bg-morandi-base px-2 py-0.5 rounded-full">
+                    ${answer ? '已填答 • 待開牌' : '思考答案中...'}
+                </div>
+            `;
+
+            // 卡牌背面 (開牌狀態)
+            const back = document.createElement('div');
+            back.className = `absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-2xl p-4 flex flex-col justify-between items-center text-center ${
+                isMatch 
+                ? 'bg-morandi-rose/20 border-2 border-morandi-rose text-morandi-charcoal shadow-md' 
+                : 'bg-morandi-slate/10 border border-morandi-sand/60 text-morandi-charcoal'
+            }`;
+            
+            back.innerHTML = `
+                <div class="w-full flex justify-between items-center text-xs text-morandi-slate">
+                    <span class="font-bold text-[10px] uppercase tracking-wider">${escapeHtml(name)}</span>
+                    ${isMatch ? '<span class="text-xs text-morandi-rose font-bold"><i class="fa-solid fa-bolt"></i> 默契成功</span>' : ''}
+                </div>
+                <div class="my-auto px-2">
+                    <div class="text-xs text-morandi-slate mb-1">回答</div>
+                    <div class="text-lg font-bold ${isMatch ? 'text-morandi-rose' : 'text-morandi-charcoal'} break-words">
+                        ${answer ? escapeHtml(answer) : '<span class="text-xs italic text-gray-400">(未填答)</span>'}
+                    </div>
+                </div>
+                <div class="text-[10px] text-morandi-slate">
+                    心電感應卡
+                </div>
+            `;
+
+            inner.appendChild(front);
+            inner.appendChild(back);
+            cardWrapper.appendChild(inner);
+
+            return cardWrapper;
+        }
+
+        // 複製房間號或邀請連結
+        function copyRoomCode() {
+            const shareUrl = `${window.location.origin}${window.location.pathname}?room=${gameState.roomCode}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            alert(`已複製房間邀請連結：\n${shareUrl}`);
+        }
+
+        // Mock 模擬資料庫涵式
+        function getMockData(roomCode) {
+            if (!localMockDatabase[roomCode]) {
+                localMockDatabase[roomCode] = {
+                    status: 'setup',
+                    question: '說到冬天會聯想到的食物？',
+                    answers: {
+                        '小明': '火鍋',
+                        '小華': '火鍋',
+                        '阿強': '烤地瓜'
+                    }
+                };
+            }
+            return localMockDatabase[roomCode];
+        }
+
+        function updateMockData(payload) {
+            const room = payload.room;
+            if (!localMockDatabase[room]) {
+                getMockData(room);
+            }
+
+            const db = localMockDatabase[room];
+
+            if (payload.action === 'submit_answer') {
+                db.answers[payload.playerName] = payload.answer;
+            } else if (payload.action === 'set_question') {
+                db.status = 'playing';
+                db.question = payload.question;
+                db.answers = {};
+            } else if (payload.action === 'reveal') {
+                db.status = 'revealed';
+            } else if (payload.action === 'reset') {
+                db.status = 'setup';
+                db.question = '';
+                db.answers = {};
+            }
+
+            localStorage.setItem('TELEPATHY_MOCK_DB', JSON.stringify(localMockDatabase));
+        }
+
+        // Modal 操作
+        function openConfigModal() {
+            document.getElementById('modal-config').classList.remove('hidden');
+        }
+        function closeConfigModal() {
+            document.getElementById('modal-config').classList.add('hidden');
+        }
+        function saveConfigModal() {
+            const url = document.getElementById('input-gas-url').value.trim();
+            GAS_API_URL = url;
+            localStorage.setItem('TELEPATHY_GAS_URL', url);
+            closeConfigModal();
+            syncData();
+        }
+
+        // XSS 逃逸
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
