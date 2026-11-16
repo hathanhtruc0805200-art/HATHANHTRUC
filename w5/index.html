@@ -66,9 +66,17 @@
 </head>
 <body class="h-full text-morandi-charcoal font-sans antialiased flex flex-col justify-between selection:bg-morandi-sage selection:text-white">
 
+    <!-- 頂部非侵入式 Toast 訊息框 (取代原生 alert) -->
+    <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4">
+        <div id="toast-content" class="px-4 py-2.5 rounded-xl shadow-lg bg-morandi-charcoal text-white text-xs font-medium flex items-center gap-2 border border-morandi-sand/30">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-morandi-sage"></i>
+            <span id="toast-text">提示訊息</span>
+        </div>
+    </div>
+
     <!-- 頂部導覽 -->
     <header class="w-full max-w-5xl mx-auto px-4 py-4 flex justify-between items-center border-b border-morandi-sand/50">
-        <div class="flex items-center space-x-3 cursor-pointer" onclick="location.reload()">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="leaveRoom()">
             <div class="w-9 h-9 rounded-xl bg-morandi-sage text-white flex items-center justify-center font-bold text-lg shadow-sm">
                 <i class="fa-solid fa-brain"></i>
             </div>
@@ -81,8 +89,8 @@
         <div class="flex items-center space-x-2">
             <!-- 網路 / 同步狀態標籤 -->
             <span id="sync-status" class="text-xs px-2.5 py-1 rounded-full bg-morandi-sand/40 text-morandi-slate flex items-center gap-1.5 transition-all">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>連線中</span>
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="sync-label">待命</span>
             </span>
 
             <!-- 設定 API 視窗按鈕 -->
@@ -96,7 +104,7 @@
     <main class="w-full max-w-5xl mx-auto px-4 py-6 flex-1 flex flex-col justify-center">
 
         <!-- 視圖 1: 登入 / 建立房間 -->
-        <div id="view-login" class="max-w-md mx-auto w-full bg-white/70 backdrop-blur-md p-8 rounded-2xl shadow-sm border border-morandi-sand/60 space-y-6">
+        <div id="view-login" class="max-w-md mx-auto w-full bg-white/70 backdrop-blur-md p-6 sm:p-8 rounded-2xl shadow-sm border border-morandi-sand/60 space-y-6">
             <div class="text-center space-y-2">
                 <h2 class="text-2xl font-bold tracking-tight">進入心電感應戰場</h2>
                 <p class="text-sm text-morandi-slate">輸入房間代碼與暱稱，考驗你們的默契吧！</p>
@@ -114,13 +122,13 @@
                     <div class="flex gap-2">
                         <input type="text" id="input-roomcode" required placeholder="例如: 8888" 
                                class="flex-1 px-4 py-2.5 bg-morandi-base/50 border border-morandi-sand focus:border-morandi-sage focus:ring-1 focus:ring-morandi-sage rounded-xl outline-none uppercase font-mono tracking-wider transition text-sm">
-                        <button type="button" onclick="generateRandomRoom()" class="px-3 py-2.5 bg-morandi-sand/40 hover:bg-morandi-sand/70 text-morandi-charcoal text-xs rounded-xl font-medium transition">
+                        <button type="button" onclick="generateRandomRoom()" class="px-3.5 py-2.5 bg-morandi-sand/40 hover:bg-morandi-sand/70 text-morandi-charcoal text-xs rounded-xl font-medium transition">
                             隨機
                         </button>
                     </div>
                 </div>
 
-                <div class="pt-2 space-y-2">
+                <div class="pt-2 space-y-2.5">
                     <button type="submit" class="w-full py-3 bg-morandi-sage hover:bg-morandi-sage/90 text-white font-medium rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i>
                         <span>加入房間</span>
@@ -138,39 +146,39 @@
         <div id="view-room" class="hidden space-y-6">
             
             <!-- 房間資訊與狀態橫幅 -->
-            <div class="bg-white/80 backdrop-blur-md p-6 rounded-2xl border border-morandi-sand/60 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="bg-white/80 backdrop-blur-md p-5 sm:p-6 rounded-2xl border border-morandi-sand/60 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div class="space-y-1.5">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-semibold tracking-wider px-2 py-0.5 rounded bg-morandi-sand/40 text-morandi-slate">ROOM</span>
                         <span id="display-room-code" class="font-mono font-bold text-xl tracking-wider text-morandi-charcoal">----</span>
-                        <button onclick="copyRoomCode()" class="text-xs text-morandi-slate hover:text-morandi-charcoal p-1" title="複製房號">
+                        <button onclick="copyRoomCode()" class="text-xs text-morandi-slate hover:text-morandi-charcoal p-1.5 rounded-lg hover:bg-morandi-sand/30 transition" title="複製邀請連結">
                             <i class="fa-regular fa-copy"></i>
                         </button>
                         <span id="display-game-status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-morandi-sand/40 text-morandi-slate font-medium">
-                            setup
+                            SETUP
                         </span>
                     </div>
-                    <h2 id="display-topic" class="text-2xl font-bold text-morandi-charcoal tracking-tight">等待房主出題中...</h2>
+                    <h2 id="display-topic" class="text-xl sm:text-2xl font-bold text-morandi-charcoal tracking-tight">等待房主出題中...</h2>
                 </div>
 
-                <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-                    <div class="text-right hidden sm:block">
-                        <div class="text-xs text-morandi-slate">當前身分</div>
+                <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-morandi-sand/40">
+                    <div class="text-left md:text-right">
+                        <div class="text-[11px] text-morandi-slate">當前身分</div>
                         <div id="display-identity" class="font-medium text-sm">玩家</div>
                     </div>
-                    <button onclick="leaveRoom()" class="text-xs text-morandi-rose border border-morandi-rose/30 px-3 py-1.5 rounded-lg hover:bg-morandi-rose/10 transition">
+                    <button onclick="leaveRoom()" class="text-xs text-morandi-rose border border-morandi-rose/30 px-3 py-2 rounded-xl hover:bg-morandi-rose/10 transition">
                         離開房間
                     </button>
                 </div>
             </div>
 
             <!-- 玩家填答卡 -->
-            <div id="player-input-card" class="bg-morandi-card/50 p-6 rounded-2xl border border-morandi-sand/60 space-y-3">
+            <div id="player-input-card" class="bg-morandi-card/50 p-5 sm:p-6 rounded-2xl border border-morandi-sand/60 space-y-3">
                 <label class="block text-xs font-semibold text-morandi-slate uppercase tracking-wider">您的心電感應答案</label>
-                <div class="flex gap-2">
-                    <input type="text" id="input-answer" placeholder="請輸入答案..." 
-                           class="flex-1 px-4 py-3 bg-white border border-morandi-sand focus:border-morandi-sage focus:ring-1 focus:ring-morandi-sage rounded-xl outline-none transition">
-                    <button onclick="submitAnswer()" class="px-6 py-3 bg-morandi-slate hover:bg-morandi-slate/90 text-white font-medium rounded-xl transition shrink-0 shadow-sm">
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="input-answer" placeholder="請輸入答案..." onkeydown="if(event.key==='Enter') submitAnswer()"
+                           class="flex-1 px-4 py-3 bg-white border border-morandi-sand focus:border-morandi-sage focus:ring-1 focus:ring-morandi-sage rounded-xl outline-none transition text-sm">
+                    <button onclick="submitAnswer()" class="px-6 py-3 bg-morandi-slate hover:bg-morandi-slate/90 text-white font-medium rounded-xl transition shrink-0 shadow-sm text-sm">
                         送出答案
                     </button>
                 </div>
@@ -187,7 +195,7 @@
                 </div>
 
                 <!-- 隱藏控制台按鈕 -->
-                <button id="toggle-host-btn" onclick="toggleHostConsole()" class="text-xs text-morandi-slate/40 hover:text-morandi-slate transition px-2 py-1 rounded flex items-center gap-1" title="切換房主管理面版">
+                <button id="toggle-host-btn" onclick="toggleHostConsole()" class="text-xs text-morandi-slate/60 hover:text-morandi-slate transition px-2.5 py-1.5 rounded-lg hover:bg-morandi-sand/30 flex items-center gap-1.5" title="切換房主管理面版">
                     <i class="fa-solid fa-user-shield"></i>
                     <span id="host-btn-label">開啟房主控制</span>
                 </button>
@@ -205,19 +213,19 @@
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <!-- 出題輸入框 (set_question) -->
                     <div class="md:col-span-8 flex gap-2">
-                        <input type="text" id="input-new-topic" placeholder="請輸入新題目 (例: 說到夏天會想到什麼？)" 
-                               class="flex-1 px-4 py-2 bg-white border border-morandi-sand rounded-xl text-sm outline-none focus:border-morandi-slate">
-                        <button onclick="setQuestion()" class="px-4 py-2 bg-morandi-slate text-white text-sm font-medium rounded-xl hover:bg-morandi-slate/90 transition shrink-0">
+                        <input type="text" id="input-new-topic" placeholder="請輸入新題目 (例: 說到夏天會想到什麼？)" onkeydown="if(event.key==='Enter') setQuestion()"
+                               class="flex-1 px-4 py-2.5 bg-white border border-morandi-sand rounded-xl text-sm outline-none focus:border-morandi-slate">
+                        <button onclick="setQuestion()" class="px-4 py-2.5 bg-morandi-slate text-white text-sm font-medium rounded-xl hover:bg-morandi-slate/90 transition shrink-0">
                             發布題目
                         </button>
                     </div>
 
                     <!-- 操作按鈕群 (reveal, reset) -->
                     <div class="md:col-span-4 flex gap-2">
-                        <button onclick="triggerReveal()" class="flex-1 py-2 bg-morandi-rose hover:bg-morandi-rose/90 text-white text-sm font-medium rounded-xl transition shadow-sm flex items-center justify-center gap-1">
+                        <button onclick="triggerReveal()" class="flex-1 py-2.5 bg-morandi-rose hover:bg-morandi-rose/90 text-white text-sm font-medium rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-eye"></i> 開牌 (Reveal)
                         </button>
-                        <button onclick="resetGame()" class="px-3 py-2 bg-morandi-sand/50 hover:bg-morandi-sand text-morandi-charcoal text-sm font-medium rounded-xl transition" title="重置回合 (Reset)">
+                        <button onclick="resetGame()" class="px-3.5 py-2.5 bg-morandi-sand/50 hover:bg-morandi-sand text-morandi-charcoal text-sm font-medium rounded-xl transition" title="重置回合 (Reset)">
                             <i class="fa-solid fa-rotate-right"></i>
                         </button>
                     </div>
@@ -226,7 +234,7 @@
 
             <!-- 3D 翻牌展示區 (Cards Grid) -->
             <div id="cards-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pt-2">
-                <!-- 牌卡由 Vanilla JS 動態渲染 -->
+                <!-- 牌卡由 Vanilla JS 動態渲染與差異更新，確保 3D 翻牌過渡動畫順暢 -->
             </div>
         </div>
 
@@ -241,11 +249,11 @@
     <div id="modal-config" class="fixed inset-0 bg-black/30 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl p-6 max-w-md w-full space-y-4 shadow-xl border border-morandi-sand">
             <h3 class="text-lg font-bold text-morandi-charcoal">系統與 API 設定</h3>
-            <p class="text-xs text-morandi-slate">當前串接之 Google Apps Script Web App Endpoint：</p>
+            <p class="text-xs text-morandi-slate">當前串接之 Google Apps Script Web App Endpoint（若空白或連線失敗將自動啟用本地單機展示模式）：</p>
             
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-morandi-slate uppercase">GAS Web App URL</label>
-                <input type="url" id="input-gas-url" 
+                <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/.../exec"
                        class="w-full px-3 py-2 bg-morandi-base/50 border border-morandi-sand rounded-xl text-xs outline-none focus:border-morandi-sage font-mono">
             </div>
 
@@ -275,6 +283,48 @@
 
         // 本地 Mock 資料庫 (後端連線異常時自動備援)
         let localMockDatabase = JSON.parse(localStorage.getItem('TELEPATHY_MOCK_DB') || '{}');
+        let toastTimeout = null;
+
+        // 非侵入式提示訊息 (取代 alert)
+        function showToast(message, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            const textEl = document.getElementById('toast-text');
+            const iconEl = document.getElementById('toast-icon');
+
+            textEl.innerText = message;
+            if (type === 'error') {
+                iconEl.className = 'fa-solid fa-circle-exclamation text-morandi-rose';
+            } else if (type === 'success') {
+                iconEl.className = 'fa-solid fa-circle-check text-morandi-sage';
+            } else {
+                iconEl.className = 'fa-solid fa-circle-info text-morandi-sand';
+            }
+
+            banner.classList.remove('opacity-0', '-translate-y-4');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.remove('opacity-100', 'translate-y-0');
+                banner.classList.add('opacity-0', '-translate-y-4');
+            }, 3000);
+        }
+
+        // 更新頂部連線狀態燈號
+        function updateSyncBadge(mode) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (mode === 'cloud') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                label.innerText = '雲端同步中';
+            } else if (mode === 'mock') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                label.innerText = '本地展示模式';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-morandi-slate';
+                label.innerText = '待命';
+            }
+        }
 
         // 初始化
         window.addEventListener('DOMContentLoaded', () => {
@@ -297,12 +347,12 @@
 
         // 加入房間 (以一般玩家身分)
         function handleJoin(e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             const name = document.getElementById('input-username').value.trim();
-            const room = document.getElementById('input-roomcode').value.trim();
+            const room = document.getElementById('input-roomcode').value.trim().toUpperCase();
 
             if (!name || !room) {
-                alert('請填寫暱稱與房間代碼！');
+                showToast('請填寫暱稱與房間代碼！', 'error');
                 return;
             }
 
@@ -316,8 +366,8 @@
         // 建立房間 (以房主身分)
         function handleCreateAsHost() {
             const name = document.getElementById('input-username').value.trim() || '房主';
-            let room = document.getElementById('input-roomcode').value.trim();
-            if(!room) {
+            let room = document.getElementById('input-roomcode').value.trim().toUpperCase();
+            if (!room) {
                 room = Math.floor(1000 + Math.random() * 9000).toString();
             }
 
@@ -333,8 +383,11 @@
             document.getElementById('view-login').classList.add('hidden');
             document.getElementById('view-room').classList.remove('hidden');
 
+            // 清空舊房間卡牌快取
+            document.getElementById('cards-container').innerHTML = '';
+
             document.getElementById('display-room-code').innerText = gameState.roomCode;
-            document.getElementById('display-identity').innerText = gameState.isHost ? '房主 (Host)' : '玩家';
+            document.getElementById('display-identity').innerText = `${gameState.username} (${gameState.isHost ? '房主' : '玩家'})`;
 
             if (gameState.isHost) {
                 document.getElementById('host-console').classList.remove('hidden');
@@ -355,7 +408,11 @@
             if (gameState.pollingTimer) clearInterval(gameState.pollingTimer);
             document.getElementById('view-room').classList.add('hidden');
             document.getElementById('view-login').classList.remove('hidden');
+            document.getElementById('cards-container').innerHTML = '';
+            document.getElementById('answer-status-msg').classList.add('hidden');
+            document.getElementById('input-answer').value = '';
             gameState.roomCode = '';
+            updateSyncBadge('idle');
         }
 
         // 隱藏房主控制台開關
@@ -377,9 +434,14 @@
             const answer = ansInput.value.trim();
 
             if (!answer) {
-                alert('請輸入答案再送出！');
+                showToast('請輸入答案再送出！', 'error');
                 return;
             }
+
+            // 樂觀更新本地狀態
+            gameState.answers[gameState.username] = answer;
+            document.getElementById('answer-status-msg').classList.remove('hidden');
+            showToast('答案已送出！', 'success');
 
             await sendPostRequest({
                 action: 'submit_answer',
@@ -388,7 +450,6 @@
                 answer: answer
             });
 
-            document.getElementById('answer-status-msg').classList.remove('hidden');
             syncData();
         }
 
@@ -397,9 +458,14 @@
             const topicInput = document.getElementById('input-new-topic');
             const question = topicInput.value.trim();
             if (!question) {
-                alert('請輸入題目內容');
+                showToast('請輸入題目內容！', 'error');
                 return;
             }
+
+            topicInput.value = '';
+            document.getElementById('input-answer').value = '';
+            document.getElementById('answer-status-msg').classList.add('hidden');
+            showToast('已發布新題目！', 'success');
 
             await sendPostRequest({
                 action: 'set_question',
@@ -407,12 +473,12 @@
                 question: question
             });
 
-            topicInput.value = '';
             syncData();
         }
 
         // 房主開牌 (action: "reveal")
         async function triggerReveal() {
+            showToast('正在進行全場開牌！', 'success');
             await sendPostRequest({
                 action: 'reveal',
                 room: gameState.roomCode
@@ -422,12 +488,14 @@
 
         // 房主重置回合 (action: "reset")
         async function resetGame() {
+            document.getElementById('input-answer').value = '';
+            document.getElementById('answer-status-msg').classList.add('hidden');
+            showToast('已重置本回合！', 'info');
+
             await sendPostRequest({
                 action: 'reset',
                 room: gameState.roomCode
             });
-            document.getElementById('input-answer').value = '';
-            document.getElementById('answer-status-msg').classList.add('hidden');
             syncData();
         }
 
@@ -442,15 +510,18 @@
                     const res = await fetch(`${GAS_API_URL}?room=${encodeURIComponent(gameState.roomCode)}`);
                     if (res.ok) {
                         data = await res.json();
+                        updateSyncBadge('cloud');
                     } else {
                         throw new Error('API Response Error');
                     }
                 } catch (err) {
                     console.warn("GAS GET 請求異常，切換至 Mock 備援模式", err);
                     data = getMockData(gameState.roomCode);
+                    updateSyncBadge('mock');
                 }
             } else {
                 data = getMockData(gameState.roomCode);
+                updateSyncBadge('mock');
             }
 
             if (data) {
@@ -458,7 +529,7 @@
             }
         }
 
-        // POST 請求輔助涵式
+        // POST 請求輔助函式
         async function sendPostRequest(payload) {
             if (GAS_API_URL) {
                 try {
@@ -468,6 +539,8 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
+                    // 同步更新本地快取避免延遲閃爍
+                    updateMockData(payload);
                 } catch (e) {
                     console.error("POST 失敗，降級至 Mock Database", e);
                     updateMockData(payload);
@@ -477,15 +550,21 @@
             }
         }
 
-        // UI 渲染與 3D 翻牌動畫觸發
+        // UI 渲染與 3D 翻牌動畫平滑觸發 (保留 DOM 節點以維持 CSS 3D Transition)
         function updateUI(data) {
+            const prevStatus = gameState.status;
             gameState.status = data.status || 'setup';
             gameState.question = data.question || (gameState.status === 'setup' ? '等待房主出題中...' : '題目載入中...');
-            gameState.answers = data.answers || {};
+            gameState.answers = Object.assign({}, data.answers || {});
 
             // 確保當前玩家被登錄至 answers 字典中（即使尚未填答）
             if (gameState.username && gameState.answers[gameState.username] === undefined) {
                 gameState.answers[gameState.username] = "";
+            }
+
+            // 若新一輪開始 (reset 或 set_question)，隱藏送出提示
+            if (prevStatus === 'revealed' && gameState.status !== 'revealed') {
+                document.getElementById('answer-status-msg').classList.add('hidden');
             }
 
             // 更新題目與狀態文字
@@ -494,9 +573,9 @@
             
             const badgeEl = document.getElementById('display-game-status-badge');
             badgeEl.innerText = gameState.status.toUpperCase();
-            if(gameState.status === 'revealed') {
+            if (gameState.status === 'revealed') {
                 badgeEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-morandi-rose/30 text-morandi-rose font-bold";
-            } else if(gameState.status === 'playing') {
+            } else if (gameState.status === 'playing') {
                 badgeEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-morandi-sage/30 text-morandi-sage font-bold";
             } else {
                 badgeEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-morandi-sand/50 text-morandi-slate font-medium";
@@ -517,29 +596,80 @@
                 });
             }
 
-            // 渲染 3D 卡牌 Grid
+            // 差異化更新 3D 卡牌 Grid，避免重繪整棵 DOM 樹導致翻牌動畫中斷
             const container = document.getElementById('cards-container');
-            container.innerHTML = '';
+            const existingCards = {};
+            Array.from(container.children).forEach(el => {
+                if (el.dataset.player) {
+                    existingCards[el.dataset.player] = el;
+                }
+            });
 
+            // 移除已離開的玩家卡牌
+            Object.keys(existingCards).forEach(existingName => {
+                if (!playerNames.includes(existingName)) {
+                    existingCards[existingName].remove();
+                }
+            });
+
+            // 新增或更新每位玩家的卡牌
             playerNames.forEach(name => {
                 const ans = gameState.answers[name] || '';
                 const isMatch = isRevealed && ans && answerCounts[ans.trim().toLowerCase()] > 1;
-                const cardEl = createCardElement(name, ans, isRevealed, isMatch);
-                container.appendChild(cardEl);
+
+                if (existingCards[name]) {
+                    updateCardElement(existingCards[name], name, ans, isRevealed, isMatch);
+                } else {
+                    const cardEl = createCardElement(name, ans, isRevealed, isMatch);
+                    container.appendChild(cardEl);
+                }
             });
         }
 
-        // 產生 3D 卡牌 DOM Element
+        // 產生全新 3D 卡牌 DOM Element
         function createCardElement(name, answer, isRevealed, isMatch) {
             const cardWrapper = document.createElement('div');
             cardWrapper.className = 'w-full h-44 perspective-1000';
+            cardWrapper.dataset.player = name;
 
             const inner = document.createElement('div');
-            inner.className = `relative w-full h-full transform-style-3d rounded-2xl shadow-sm border border-morandi-sand/80 ${isRevealed ? 'rotate-y-180' : ''}`;
+            inner.className = 'card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-sm border border-morandi-sand/80';
 
-            // 卡牌正面 (蓋牌狀態)
             const front = document.createElement('div');
-            front.className = 'absolute inset-0 w-full h-full backface-hidden bg-white/90 rounded-2xl p-4 flex flex-col justify-between items-center text-center border border-morandi-sand/40';
+            front.className = 'card-front absolute inset-0 w-full h-full backface-hidden bg-white/90 rounded-2xl p-4 flex flex-col justify-between items-center text-center border border-morandi-sand/40';
+
+            const back = document.createElement('div');
+            back.className = 'card-back absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-2xl p-4 flex flex-col justify-between items-center text-center';
+
+            inner.appendChild(front);
+            inner.appendChild(back);
+            cardWrapper.appendChild(inner);
+
+            // 若初始建立時即為開牌狀態，先渲染內容再延遲一幀套用旋轉以觸發動畫
+            updateCardElement(cardWrapper, name, answer, false, isMatch);
+            if (isRevealed) {
+                requestAnimationFrame(() => {
+                    updateCardElement(cardWrapper, name, answer, true, isMatch);
+                });
+            }
+
+            return cardWrapper;
+        }
+
+        // 更新既有的 3D 卡牌狀態與正反面內容 (保留 CSS Transition 連續性)
+        function updateCardElement(cardWrapper, name, answer, isRevealed, isMatch) {
+            const inner = cardWrapper.querySelector('.card-inner');
+            const front = cardWrapper.querySelector('.card-front');
+            const back = cardWrapper.querySelector('.card-back');
+
+            // 切換 3D 翻轉 class
+            if (isRevealed) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+
+            // 更新正面 (蓋牌狀態)
             front.innerHTML = `
                 <div class="w-full flex justify-between items-center text-xs text-morandi-slate">
                     <span class="font-mono"><i class="fa-solid fa-lock text-morandi-sand"></i></span>
@@ -551,25 +681,24 @@
                     </div>
                     <div class="font-bold text-sm text-morandi-charcoal truncate max-w-[120px]">${escapeHtml(name)}</div>
                 </div>
-                <div class="text-[11px] text-morandi-slate bg-morandi-base px-2 py-0.5 rounded-full">
+                <div class="text-[11px] text-morandi-slate bg-morandi-base px-2.5 py-0.5 rounded-full">
                     ${answer ? '已填答 • 待開牌' : '思考答案中...'}
                 </div>
             `;
 
-            // 卡牌背面 (開牌狀態)
-            const back = document.createElement('div');
-            back.className = `absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-2xl p-4 flex flex-col justify-between items-center text-center ${
+            // 更新背面 (開牌狀態)
+            back.className = `card-back absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-2xl p-4 flex flex-col justify-between items-center text-center ${
                 isMatch 
                 ? 'bg-morandi-rose/20 border-2 border-morandi-rose text-morandi-charcoal shadow-md' 
                 : 'bg-morandi-slate/10 border border-morandi-sand/60 text-morandi-charcoal'
             }`;
-            
+
             back.innerHTML = `
                 <div class="w-full flex justify-between items-center text-xs text-morandi-slate">
-                    <span class="font-bold text-[10px] uppercase tracking-wider">${escapeHtml(name)}</span>
-                    ${isMatch ? '<span class="text-xs text-morandi-rose font-bold"><i class="fa-solid fa-bolt"></i> 默契成功</span>' : ''}
+                    <span class="font-bold text-[10px] uppercase tracking-wider truncate max-w-[85px]">${escapeHtml(name)}</span>
+                    ${isMatch ? '<span class="text-xs text-morandi-rose font-bold shrink-0"><i class="fa-solid fa-bolt"></i> 默契成功</span>' : ''}
                 </div>
-                <div class="my-auto px-2">
+                <div class="my-auto px-2 w-full">
                     <div class="text-xs text-morandi-slate mb-1">回答</div>
                     <div class="text-lg font-bold ${isMatch ? 'text-morandi-rose' : 'text-morandi-charcoal'} break-words">
                         ${answer ? escapeHtml(answer) : '<span class="text-xs italic text-gray-400">(未填答)</span>'}
@@ -579,31 +708,25 @@
                     心電感應卡
                 </div>
             `;
-
-            inner.appendChild(front);
-            inner.appendChild(back);
-            cardWrapper.appendChild(inner);
-
-            return cardWrapper;
         }
 
         // 複製房間號或邀請連結
         function copyRoomCode() {
-            const shareUrl = `${window.location.origin}${window.location.pathname}?room=${gameState.roomCode}`;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(gameState.roomCode)}`;
             const tempInput = document.createElement('input');
             tempInput.value = shareUrl;
             document.body.appendChild(tempInput);
             tempInput.select();
             document.execCommand('copy');
             document.body.removeChild(tempInput);
-            alert(`已複製房間邀請連結：\n${shareUrl}`);
+            showToast(`已複製房間邀請連結（房號：${gameState.roomCode}）`, 'success');
         }
 
-        // Mock 模擬資料庫涵式
+        // Mock 模擬資料庫函式
         function getMockData(roomCode) {
             if (!localMockDatabase[roomCode]) {
                 localMockDatabase[roomCode] = {
-                    status: 'setup',
+                    status: 'playing',
                     question: '說到冬天會聯想到的食物？',
                     answers: {
                         '小明': '火鍋',
@@ -633,7 +756,7 @@
                 db.status = 'revealed';
             } else if (payload.action === 'reset') {
                 db.status = 'setup';
-                db.question = '';
+                db.question = '等待房主出題中...';
                 db.answers = {};
             }
 
@@ -652,6 +775,7 @@
             GAS_API_URL = url;
             localStorage.setItem('TELEPATHY_GAS_URL', url);
             closeConfigModal();
+            showToast('API 設定已儲存', 'success');
             syncData();
         }
 
