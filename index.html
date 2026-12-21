@@ -131,7 +131,7 @@
       font-weight: 700;
     }
 
-    /* Grid Layout for Level Buttons */
+    /* Grid Layout for 16 Level Buttons */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -169,7 +169,7 @@
       word-break: break-word;
     }
 
-    /* Unlocked Button State */
+    /* Unlocked Button State (Week 1 ~ 8) */
     .stage-btn.unlocked {
       background: linear-gradient(135deg, rgba(255, 0, 127, 0.2), rgba(0, 243, 255, 0.2));
       border-color: var(--y2k-cyan);
@@ -202,7 +202,7 @@
       transform: rotate(30deg) translate(100%, 100%);
     }
 
-    /* Locked Button State */
+    /* Locked Button State (Week 9 ~ 16) */
     .stage-btn.locked {
       background: rgba(30, 25, 50, 0.5);
       border-color: rgba(255, 255, 255, 0.1);
@@ -287,13 +287,13 @@
     <header class="profile-card">
       <div class="avatar-wrapper">
         <img class="avatar-img" src="https://i.postimg.cc/NfGBsjbx/image.png" alt="Avatar">
-        <span class="level-badge">LV. 05</span>
+        <span class="level-badge">LV. 08</span>
       </div>
       <h1 class="user-name">河青竹</h1>
       <p class="user-title">Web Dev Quest Portfolio</p>
     </header>
 
-    <!-- Stage Buttons Grid -->
+    <!-- 16 Stage Buttons Grid -->
     <main class="menu-grid">
       <!-- Week 1 (Unlocked) -->
       <a href="w1/index.html" class="stage-btn unlocked">
@@ -319,25 +319,31 @@
         <span class="stage-title">悄悄話</span>
       </a>
 
-      <!-- Week 5 (Unlocked - 範例名稱可依您的 Week 5 主題修改) -->
+      <!-- Week 5 (Unlocked) -->
       <a href="w5/index.html" class="stage-btn unlocked">
         <span class="stage-number">WEEK 05</span>
-        <span class="stage-title">雲端心電感應</span>
+        <span class="stage-title">Week 5</span>
       </a>
 
-      <!-- Week 6 to 16 (Locked) -->
-      <div class="stage-btn locked" onclick="showLockedToast('Week 6')">
-        <span class="lock-icon">🔒</span>
-        <span class="stage-title">Week 6 - 未解鎖</span>
-      </div>
-      <div class="stage-btn locked" onclick="showLockedToast('Week 7')">
-        <span class="lock-icon">🔒</span>
-        <span class="stage-title">Week 7 - 未解鎖</span>
-      </div>
-      <div class="stage-btn locked" onclick="showLockedToast('Week 8')">
-        <span class="lock-icon">🔒</span>
-        <span class="stage-title">Week 8 - 未解鎖</span>
-      </div>
+      <!-- Week 6 (Unlocked) -->
+      <a href="w6/index.html" class="stage-btn unlocked">
+        <span class="stage-number">WEEK 06</span>
+        <span class="stage-title">Week 6</span>
+      </a>
+
+      <!-- Week 7 (Unlocked) -->
+      <a href="w7/index.html" class="stage-btn unlocked">
+        <span class="stage-number">WEEK 07</span>
+        <span class="stage-title">Week 7</span>
+      </a>
+
+      <!-- Week 8 (Unlocked) -->
+      <a href="w8/index.html" class="stage-btn unlocked">
+        <span class="stage-number">WEEK 08</span>
+        <span class="stage-title">Week 8</span>
+      </a>
+
+      <!-- Week 9 to 16 (Locked) -->
       <div class="stage-btn locked" onclick="showLockedToast('Week 9')">
         <span class="lock-icon">🔒</span>
         <span class="stage-title">Week 9 - 未解鎖</span>
