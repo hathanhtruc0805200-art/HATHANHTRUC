@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暖心大學生｜活生生小豬撲滿記帳小管家 🐷🧡</title>
+    <!-- 引入圓潤溫暖字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           全域設定與暖陽奶油蜜桃色系
+           ========================================== */
+        :root {
+            --bg-cream: #FFF3E4;
+            --bg-peach: #FFE0CC;
+            --primary-orange: #FF7B54;
+            --warm-amber: #FFB26B;
+            --sunny-yellow: #FFD56F;
+            --caramel-brown: #5C4033;
+            --soft-ivory: #FFF9F2;
+            --safe-sage: #6A994E;
+            --danger-coral: #E65C4F;
+            --pig-pink: #FFB3C6;
+            --pig-dark: #FF758F;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --shadow-warm: rgba(255, 123, 84, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-peach) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 24px 16px;
+            position: relative;
+            overflow-x: hidden;
+            color: var(--caramel-brown);
+        }
+
+        /* 背景暖光氣泡 */
+        .bg-decoration {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(45px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bubble-1 { width: 280px; height: 280px; background: #FFBE98; top: -60px; left: -60px; }
+        .bubble-2 { width: 320px; height: 320px; background: #FFD56F; bottom: -80px; right: -60px; }
+        .bubble-3 { width: 180px; height: 180px; background: #FF9A76; top: 45%; left: 8%; opacity: 0.45; }
+
+        /* 主容器 */
+        .app-card {
+            position: relative;
+            z-index: 1;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            width: 100%;
+            max-width: 920px;
+            padding: 28px 24px;
+            border-radius: 32px;
+            box-shadow: 0 20px 45px var(--shadow-warm);
+            border: 4px solid #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 頂部標題區 */
+        .app-header {
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--bg-peach);
+            color: var(--primary-orange);
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+        .main-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--caramel-brown);
+        }
+
+        .subtitle {
+            color: #8C6D5E;
+            font-size: 0.92rem;
+            margin-top: 4px;
+        }
+
+        /* 1. 活生生小豬撲滿互動區 */
+        .piggy-hero {
+            background: linear-gradient(135deg, #FFF5F0 0%, #FFE8DC 100%);
+            border: 3px solid #FFC9B5;
+            border-radius: 28px;
+            padding: 18px 22px;
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 18px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 680px) {
+            .piggy-hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        .pig-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* 小豬呼吸與不同情緒動畫 */
+        .pig-svg {
+            width: 155px;
+            height: 140px;
+            filter: drop-shadow(0 8px 14px rgba(255, 117, 143, 0.25));
+            transform-origin: bottom center;
+        }
+
+        .pig-idle {
+            animation: pigBreathe 2.6s ease-in-out infinite;
+        }
+
+        .pig-happy {
+            animation: pigJump 0.7s ease-in-out infinite alternate;
+        }
+
+        .pig-sad {
+            animation: pigShake 0.45s ease-in-out infinite;
+        }
+
+        @keyframes pigBreathe {
+            0%, 100% { transform: scaleY(1) translateY(0); }
+            50% { transform: scaleY(1.04) translateY(-3px); }
+        }
+
+        @keyframes pigJump {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        @keyframes pigShake {
+            0%, 100% { transform: rotate(0deg) translateX(0); }
+            25% { transform: rotate(-2deg) translateX(-2px); }
+            75% { transform: rotate(2deg) translateX(2px); }
+        }
+
+        .pig-level-badge {
+            margin-top: 6px;
+            background: #FFFFFF;
+            color: var(--primary-orange);
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 3px 12px;
+            border-radius: 14px;
+            border: 2px solid #FFD8BE;
+        }
+
+        .pig-dialogue-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .speech-bubble {
+            background: #FFFFFF;
+            border: 2.5px solid #FFD8BE;
+            border-radius: 22px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--caramel-brown);
+            box-shadow: 0 6px 14px rgba(255, 123, 84, 0.1);
+            position: relative;
+        }
+
+        .speech-bubble.alert-sad {
+            border-color: var(--danger-coral);
+            background: #FFF3F2;
+            color: #9E2A2B;
+        }
+
+        .speech-bubble.alert-happy {
+            border-color: var(--safe-sage);
+            background: #F4FAF0;
+            color: #386641;
+        }
+
+        .pig-stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 680px) {
+            .pig-stats-row {
+                justify-content: center;
+            }
+        }
+
+        .mini-stat-pill {
+            background: #FFFFFF;
+            padding: 7px 14px;
+            border-radius: 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            border: 2px solid #FFE8D6;
+        }
+
+        .mini-stat-pill strong {
+            color: var(--primary-orange);
+            font-size: 1rem;
+        }
+
+        .btn-claim-mission {
+            background: linear-gradient(45deg, #6A994E, #A7C957);
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 16px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(106, 153, 78, 0.3);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-claim-mission:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn-claim-mission:disabled {
+            background: #D8CFC7;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* 飄浮愛心 / 淚珠特效 */
+        .floating-fx {
+            position: absolute;
+            font-size: 1.5rem;
+            pointer-events: none;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 10;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+        }
+
+        /* 2. 月份切換與總預算設定列 */
+        .month-bar {
+            background: var(--soft-ivory);
+            border: 2px solid #FFD8BE;
+            border-radius: 24px;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .month-control, .budget-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .month-control label, .budget-control label {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            padding: 9px 12px;
+            border-radius: 14px;
+            border: 2px solid var(--warm-amber);
+            background: #FFFFFF;
+            color: var(--caramel-brown);
+            font-weight: 700;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 3px rgba(255, 123, 84, 0.2);
+        }
+
+        .btn-add-month {
+            background: #FFE8D6;
+            border: 2px solid var(--warm-amber);
+            color: var(--caramel-brown);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        .btn-add-month:hover {
+            background: var(--warm-amber);
+            color: white;
+        }
+
+        /* 3. 固定開銷設定區塊 */
+        .fixed-box {
+            background: #FFF9F2;
+            border: 2px solid #FFE0CC;
+            border-radius: 24px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--primary-orange);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fixed-add-row {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr auto;
+            gap: 10px;
+        }
+
+        @media (max-width: 560px) {
+            .fixed-add-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fixed-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .fixed-tag {
+            background: #FFFFFF;
+            border: 2px solid #FFD8BE;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fixed-tag button {
+            background: #FFE5E0;
+            color: var(--danger-coral);
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .daily-limit-banner {
+            background: #FFEEDB;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .daily-limit-banner strong {
+            color: var(--primary-orange);
+            font-size: 1.05rem;
+        }
+
+        /* 4. 新增單筆花費區 */
+        .expense-form-box {
+            background: #FFF7F0;
+            border: 2px dashed var(--warm-amber);
+            border-radius: 24px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 0.8fr 1.3fr 1.3fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            .form-row .btn-submit {
+                grid-column: span 2;
+            }
+        }
+
+        .field-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-wrap label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #8C6D5E;
+        }
+
+        .btn-submit {
+            background: linear-gradient(45deg, var(--primary-orange), #FF9A76);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 14px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(255, 123, 84, 0.35);
+            white-space: nowrap;
+        }
+
+        /* 5. 雙欄統計與逐日明細 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-card {
+            background: #FFFFFF;
+            border: 2px solid #FFE0CC;
+            border-radius: 24px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cat-summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cat-stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: var(--soft-ivory);
+            padding: 10px 12px;
+            border-radius: 14px;
+        }
+
+        .cat-stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .cat-pct {
+            font-size: 0.78rem;
+            background: #FFE8D6;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        .mini-track {
+            width: 100%;
+            height: 8px;
+            background: #F2DFD3;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .mini-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.35s ease;
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-count-tag {
+            font-size: 0.8rem;
+            background: var(--bg-peach);
+            color: var(--primary-orange);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--soft-ivory);
+            border: 1.5px solid #FFE8D6;
+            padding: 10px 14px;
+            border-radius: 16px;
+            gap: 10px;
+        }
+
+        .record-item.over-limit {
+            border-color: var(--danger-coral);
+            background: #FFF3F2;
+        }
+
+        .rec-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .day-badge {
+            background: linear-gradient(135deg, var(--primary-orange), var(--warm-amber));
+            color: white;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 5px 9px;
+            border-radius: 12px;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .rec-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .rec-cat { font-weight: 700; font-size: 0.92rem; }
+        .rec-note { font-size: 0.8rem; color: #8C6D5E; }
+
+        .rec-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rec-amount { font-weight: 700; font-size: 1rem; }
+
+        .btn-del {
+            background: #FFE5E0;
+            color: var(--danger-coral);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 12px;
+            color: #A68A7B;
+            font-size: 0.92rem;
+            background: var(--soft-ivory);
+            border-radius: 16px;
+            border: 1.5px dashed #FFD8BE;
+        }
+
+        /* 6. 月底總結算看板 */
+        .settlement-card {
+            background: linear-gradient(135deg, #FFF5EB 0%, #FFE5D0 100%);
+            border: 3px solid var(--warm-amber);
+            border-radius: 26px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .settlement-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .settlement-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 680px) {
+            .settlement-metrics {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .metric-box {
+            background: #FFFFFF;
+            padding: 12px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .metric-label { font-size: 0.8rem; color: #8C6D5E; font-weight: 700; margin-bottom: 4px; }
+        .metric-value { font-size: 1.18rem; font-weight: 700; }
+        .metric-value.spent { color: var(--primary-orange); }
+        .metric-value.remain-ok { color: var(--safe-sage); }
+        .metric-value.remain-over { color: var(--danger-coral); }
+
+        .btn-copy-report {
+            width: 100%;
+            background: linear-gradient(45deg, var(--primary-orange), #FF9A76);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* 浮動警告 / 提示氣泡 */
+        .toast-msg {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--caramel-brown);
+            color: #FFD56F;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 13px 26px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(92, 64, 51, 0.35);
+            z-index: 999;
+        }
+
+        .toast-msg.warn {
+            background: var(--danger-coral);
+            color: #FFFFFF;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-decoration bubble-1"></div>
+    <div class="bg-decoration bubble-2"></div>
+    <div class="bg-decoration bubble-3"></div>
+
+    <main class="app-card">
+        <header class="app-header">
+            <span class="badge">LIVE PIGGY BANK TRACKER 🐷</span>
+            <h1 class="main-title">🧡 暖心大學生｜小豬撲滿記帳小管家</h1>
+            <p class="subtitle">扣除固定開銷算出每日上限，守住預算就能陪小豬長大喔！</p>
+        </header>
+
+        <!-- 1. 活生生小豬撲滿情緒互動區 -->
+        <section class="piggy-hero">
+            <div class="pig-stage" id="pig-stage" title="點我摸摸小豬！">
+                <svg id="pig-svg" class="pig-svg pig-idle" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 投幣孔 -->
+                    <rect x="85" y="34" width="30" height="7" rx="3.5" fill="#7A3E48"/>
+                    <!-- 可愛小耳朵 -->
+                    <path d="M52 62 C38 35, 65 25, 76 50 Z" fill="#FF8FAB" stroke="#5C4033" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M148 62 C162 35, 135 25, 124 50 Z" fill="#FF8FAB" stroke="#5C4033" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- 小豬身體 -->
+                    <ellipse cx="100" cy="100" rx="68" ry="56" fill="#FFB3C6" stroke="#5C4033" stroke-width="4.5"/>
+                    <!-- 胖嘟嘟小腳 -->
+                    <rect x="60" y="142" width="22" height="22" rx="10" fill="#FF8FAB" stroke="#5C4033" stroke-width="4"/>
+                    <rect x="118" y="142" width="22" height="22" rx="10" fill="#FF8FAB" stroke="#5C4033" stroke-width="4"/>
+                    <!-- 臉頰腮紅 -->
+                    <ellipse cx="58" cy="106" rx="12" ry="7" fill="#FF758F" opacity="0.5"/>
+                    <ellipse cx="142" cy="106" rx="12" ry="7" fill="#FF758F" opacity="0.5"/>
+
+                    <!-- 眼睛：一般/開心狀態 -->
+                    <g id="eyes-normal">
+                        <circle cx="72" cy="86" r="7" fill="#5C4033"/>
+                        <circle cx="74" cy="84" r="2.5" fill="#FFFFFF"/>
+                        <circle cx="128" cy="86" r="7" fill="#5C4033"/>
+                        <circle cx="130" cy="84" r="2.5" fill="#FFFFFF"/>
+                    </g>
+
+                    <!-- 眼睛：超開心彎彎眼 -->
+                    <g id="eyes-happy" class="hidden">
+                        <path d="M63 88 Q72 76 81 88" fill="none" stroke="#5C4033" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M119 88 Q128 76 137 88" fill="none" stroke="#5C4033" stroke-width="4.5" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- 眼睛：哭哭流淚表情 -->
+                    <g id="eyes-sad" class="hidden">
+                        <path d="M63 84 L81 90" stroke="#5C4033" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M137 84 L119 90" stroke="#5C4033" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- 閃閃淚滴 -->
+                        <path d="M66 93 Q60 112 68 118 Q76 112 70 93 Z" fill="#64DFDF" stroke="#48BFE3" stroke-width="2"/>
+                        <path d="M134 93 Q128 112 136 118 Q144 112 138 93 Z" fill="#64DFDF" stroke="#48BFE3" stroke-width="2"/>
+                    </g>
+
+                    <!-- 豬鼻子 -->
+                    <ellipse cx="100" cy="108" rx="22" ry="15" fill="#FF8FAB" stroke="#5C4033" stroke-width="3.5"/>
+                    <ellipse cx="92" cy="108" rx="4" ry="6" fill="#5C4033"/>
+                    <ellipse cx="108" cy="108" rx="4" ry="6" fill="#5C4033"/>
+
+                    <!-- 小嘴巴 -->
+                    <path id="mouth-happy" d="M90 128 Q100 137 110 128" fill="none" stroke="#5C4033" stroke-width="3.5" stroke-linecap="round"/>
+                    <path id="mouth-sad" class="hidden" d="M90 135 Q100 124 110 135" fill="none" stroke="#5C4033" stroke-width="3.5" stroke-linecap="round"/>
+
+                    <!-- 皇冠裝飾 (等級 >= 2 出現) -->
+                    <path id="pig-crown" class="hidden" d="M84 34 L88 16 L100 26 L112 16 L116 34 Z" fill="#FFD56F" stroke="#5C4033" stroke-width="3" stroke-linejoin="round"/>
+                </svg>
+                <div id="pig-level-badge" class="pig-level-badge">Lv.1 小豬寶 (EXP 0/3)</div>
+            </div>
+
+            <div class="pig-dialogue-zone">
+                <div id="pig-speech" class="speech-bubble">
+                    呼嚕呼嚕～主人今天過得好嗎？先把固定開銷填好，我們一起挑戰每天不超支吧！💖
+                </div>
+                <div class="pig-stats-row">
+                    <div class="mini-stat-pill">📅 所選日（<span id="check-day-label">21</span>日）花費：<strong id="check-day-spent">NT$ 0</strong></div>
+                    <div class="mini-stat-pill">🎯 每日花費上限：<strong id="check-day-limit">NT$ 0</strong></div>
+                    <button type="button" id="claim-mission-btn" class="btn-claim-mission">✅ 完成今日省錢任務 (+1 餵食)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 月份切換與總生活費設定 -->
+        <section class="month-bar">
+            <div class="month-control">
+                <label for="month-select">📅 目前帳本月份：</label>
+                <select id="month-select"></select>
+                <button type="button" id="add-month-btn" class="btn-add-month">＋ 新增月份</button>
+            </div>
+            <div class="budget-control">
+                <label for="month-budget">💰 本月總生活費 (NT$)：</label>
+                <input type="number" id="month-budget" value="12000" min="0" step="500" style="width:130px; color:#FF7B54;">
+            </div>
+        </section>
+
+        <!-- 3. 每月固定開銷設定區 (扣完算出每天可用金額) -->
+        <section class="fixed-box">
+            <div class="section-title">📌 本月固定開銷（自動先扣除，再平均分配給每天）</div>
+            <div class="fixed-add-row">
+                <input type="text" id="fixed-name-input" placeholder="例如：機車車貸、手機月租、Netflix">
+                <input type="number" id="fixed-amount-input" placeholder="金額 (元)" min="1">
+                <button type="button" id="add-fixed-btn" class="btn-submit">＋ 加入固定開銷</button>
+            </div>
+            <div id="fixed-tags" class="fixed-tags"></div>
+            <div class="daily-limit-banner">
+                <span>固定開銷合計：<strong id="total-fixed-el">NT$ 0</strong></span>
+                <span>扣完後可自由分配：<strong id="disposable-el">NT$ 0</strong></span>
+                <span>每日至少可花上限（÷30天）：<strong id="daily-limit-el">NT$ 0 / 天</strong></span>
+            </div>
+        </section>
+
+        <!-- 4. 新增單筆每日花費區 -->
+        <section class="expense-form-box">
+            <div class="section-title">✏️ 記一筆當月日常花費（超過每日上限小豬會哭哭喔！）</div>
+            <div class="form-row">
+                <div class="field-wrap">
+                    <label for="day-select">幾號（日期）</label>
+                    <select id="day-select"></select>
+                </div>
+                <div class="field-wrap">
+                    <label for="cat-select">開銷類別</label>
+                    <select id="cat-select"></select>
+                </div>
+                <div class="field-wrap">
+                    <label for="note-input">項目備註（選填）</label>
+                    <input type="text" id="note-input" placeholder="例如：便當、手搖飲、加滿95">
+                </div>
+                <div class="field-wrap">
+                    <label for="amount-input">花費金額 (元)</label>
+                    <input type="number" id="amount-input" placeholder="例如：120" min="1">
+                </div>
+                <button type="button" id="add-expense-btn" class="btn-submit">＋ 加入記帳</button>
+            </div>
+        </section>
+
+        <!-- 5. 各類別統計 & 逐日花費明細 -->
+        <section class="content-grid">
+            <div class="panel-card">
+                <div class="section-title">📊 各類別開銷分配統計（含固定開銷）</div>
+                <div id="cat-summary-list" class="cat-summary-list"></div>
+            </div>
+            <div class="panel-card">
+                <div class="records-header">
+                    <div class="section-title">🧾 本月逐日花費明細</div>
+                    <span id="record-count-tag" class="record-count-tag">共 0 筆</span>
+                </div>
+                <div id="records-list" class="records-list"></div>
+            </div>
+        </section>
+
+        <!-- 6. 月底總結算看板 -->
+        <section class="settlement-card">
+            <div id="settlement-title" class="settlement-title">🏁 2026 年 12 月 月底財務結算報告</div>
+            <div class="settlement-metrics">
+                <div class="metric-box">
+                    <div class="metric-label">💰 本月總預算</div>
+                    <div id="sum-budget" class="metric-value">NT$ 12,000</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">📌 固定開銷</div>
+                    <div id="sum-fixed" class="metric-value">NT$ 0</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">💸 總共花費</div>
+                    <div id="sum-spent" class="metric-value spent">NT$ 0</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">🐷 月底還剩下</div>
+                    <div id="sum-remain" class="metric-value remain-ok">NT$ 12,000</div>
+                </div>
+            </div>
+            <button type="button" id="copy-report-btn" class="btn-copy-report">📋 一鍵複製本月結算明細表</button>
+        </section>
+    </main>
+
+    <div id="toast-msg" class="toast-msg hidden"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const categories = [
+                { id: 'fixed',     name: '📌 每月固定開銷', color: '#E07A5F' },
+                { id: 'food',      name: '🍱 三餐與手搖飲', color: '#FF7B54' },
+                { id: 'transport', name: '⛽ 加油與通勤保養', color: '#FFB26B' },
+                { id: 'fun',       name: '🛍️ 娛樂社交與購物', color: '#F4A261' },
+                { id: 'study',     name: '📚 學業與日用品', color: '#F4978E' },
+                { id: 'other',     name: '✨ 其他臨時開銷', color: '#84A59D' }
+            ];
+
+            // 小豬情緒價值回覆資料庫
+            const happyQuotes = [
+                '太棒了吧主人！今天守住預算超厲害的，給你一百個抱抱與愛心！💖',
+                '哇～主人是省錢小天才嗎！小豬吃得飽飽超開心，我們離夢想又更近一步囉！✨',
+                '呼叫地球！這裡有一位超自律的可愛主人！今天也超級棒，繼續保持喔！🎉'
+            ];
+            const sadQuotes = [
+                '嗚嗚...今天超過每日上限了啦 (╥﹏╥) 主人要多加留意一下喔，明天一起稍微省一點點好不好？',
+                '小豬嚇到掉眼淚了...今天的錢包有點痛痛的，需要多加留意花費上限喔！💦',
+                '哎呀呀～今天破表囉！沒關係我們明天重新調整，小豬會一直陪著你加油的！'
+            ];
+            const pokeQuotes = [
+                '哼哼～摸我肚子是想要給我零用錢嗎？主人今天也要開開心心喔！🐽',
+                '呼嚕呼嚕～有主人在身邊管帳，小豬每天都覺得好安心！🧡',
+                '提醒你一下，只要每天花費不超過上限，按「完成任務」就能讓我長大喔！✨'
+            ];
+
+            // DOM 元素
+            const pigStage = document.getElementById('pig-stage');
+            const pigSvg = document.getElementById('pig-svg');
+            const eyesNormal = document.getElementById('eyes-normal');
+            const eyesHappy = document.getElementById('eyes-happy');
+            const eyesSad = document.getElementById('eyes-sad');
+            const mouthHappy = document.getElementById('mouth-happy');
+            const mouthSad = document.getElementById('mouth-sad');
+            const pigCrown = document.getElementById('pig-crown');
+            const pigLevelBadge = document.getElementById('pig-level-badge');
+            const pigSpeech = document.getElementById('pig-speech');
+            const checkDayLabel = document.getElementById('check-day-label');
+            const checkDaySpentEl = document.getElementById('check-day-spent');
+            const checkDayLimitEl = document.getElementById('check-day-limit');
+            const claimMissionBtn = document.getElementById('claim-mission-btn');
+
+            const monthSelect = document.getElementById('month-select');
+            const addMonthBtn = document.getElementById('add-month-btn');
+            const monthBudgetInput = document.getElementById('month-budget');
+
+            const fixedNameInput = document.getElementById('fixed-name-input');
+            const fixedAmountInput = document.getElementById('fixed-amount-input');
+            const addFixedBtn = document.getElementById('add-fixed-btn');
+            const fixedTags = document.getElementById('fixed-tags');
+            const totalFixedEl = document.getElementById('total-fixed-el');
+            const disposableEl = document.getElementById('disposable-el');
+            const dailyLimitEl = document.getElementById('daily-limit-el');
+
+            const daySelect = document.getElementById('day-select');
+            const catSelect = document.getElementById('cat-select');
+            const noteInput = document.getElementById('note-input');
+            const amountInput = document.getElementById('amount-input');
+            const addExpenseBtn = document.getElementById('add-expense-btn');
+
+            const catSummaryList = document.getElementById('cat-summary-list');
+            const recordsList = document.getElementById('records-list');
+            const recordCountTag = document.getElementById('record-count-tag');
+            const settlementTitle = document.getElementById('settlement-title');
+            const sumBudgetEl = document.getElementById('sum-budget');
+            const sumFixedEl = document.getElementById('sum-fixed');
+            const sumSpentEl = document.getElementById('sum-spent');
+            const sumRemainEl = document.getElementById('sum-remain');
+            const copyReportBtn = document.getElementById('copy-report-btn');
+            const toastMsg = document.getElementById('toast-msg');
+
+            let toastTimer = null;
+
+            // 本地儲存資料結構 (含小豬等級與經驗值)
+            const STORAGE_KEY = 'student_piggy_ledger_v2';
+            let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+                currentMonth: '2026-12',
+                pig: { level: 1, exp: 0 },
+                months: {
+                    '2026-12': {
+                        budget: 12000,
+                        fixed: [
+                            { id: 101, name: '機車分期／車貸', amount: 3000 },
+                            { id: 102, name: '手機月租費', amount: 499 }
+                        ],
+                        records: [
+                            { id: 1, day: 21, catId: 'food', note: '學餐雞腿便當', amount: 110 }
+                        ],
+                        completedDays: []
+                    }
+                }
+            };
+
+            function save() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            }
+
+            // 初始化下拉選單
+            function initDropdowns() {
+                daySelect.innerHTML = '';
+                for (let d = 1; d <= 31; d++) {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.textContent = `${d} 日`;
+                    if (d === 21) opt.selected = true;
+                    daySelect.appendChild(opt);
+                }
+
+                catSelect.innerHTML = '';
+                categories.filter(c => c.id !== 'fixed').forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.name;
+                    catSelect.appendChild(opt);
+                });
+            }
+
+            function renderMonthOptions() {
+                monthSelect.innerHTML = '';
+                Object.keys(data.months).sort().reverse().forEach(mKey => {
+                    const [y, m] = mKey.split('-');
+                    const opt = document.createElement('option');
+                    opt.value = mKey;
+                    opt.textContent = `${y} 年 ${parseInt(m, 10)} 月`;
+                    if (mKey === data.currentMonth) opt.selected = true;
+                    monthSelect.appendChild(opt);
+                });
+            }
+
+            // 小豬表情與對話切換
+            function setPigMood(mood, customText) {
+                pigSvg.className = 'pig-svg';
+                eyesNormal.classList.add('hidden');
+                eyesHappy.classList.add('hidden');
+                eyesSad.classList.add('hidden');
+                mouthHappy.classList.remove('hidden');
+                mouthSad.classList.add('hidden');
+                pigSpeech.className = 'speech-bubble';
+
+                if (mood === 'happy') {
+                    pigSvg.classList.add('pig-happy');
+                    eyesHappy.classList.remove('hidden');
+                    pigSpeech.classList.add('alert-happy');
+                    spawnFX('💖');
+                } else if (mood === 'sad') {
+                    pigSvg.classList.add('pig-sad');
+                    eyesSad.classList.remove('hidden');
+                    mouthHappy.classList.add('hidden');
+                    mouthSad.classList.remove('hidden');
+                    pigSpeech.classList.add('alert-sad');
+                    spawnFX('💧');
+                } else {
+                    pigSvg.classList.add('pig-idle');
+                    eyesNormal.classList.remove('hidden');
+                }
+
+                if (customText) pigSpeech.textContent = customText;
+            }
+
+            function spawnFX(emoji) {
+                const fx = document.createElement('div');
+                fx.className = 'floating-fx';
+                fx.textContent = emoji;
+                fx.style.left = `${40 + Math.random() * 60}px`;
+                fx.style.top = '10px';
+                pigStage.appendChild(fx);
+                setTimeout(() => fx.remove(), 1200);
+            }
+
+            function updatePigLevelUI() {
+                const titles = ['小豬寶', '存錢胖嘟嘟', '理財皇冠豬', '財神幸運豬'];
+                const title = titles[Math.min(data.pig.level - 1, titles.length - 1)];
+                pigLevelBadge.textContent = `Lv.${data.pig.level} ${title} (EXP ${data.pig.exp}/3)`;
+                pigCrown.classList.toggle('hidden', data.pig.level < 2);
+            }
+
+            // 摸摸小豬互動
+            pigStage.addEventListener('click', () => {
+                const quote = pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)];
+                setPigMood('idle', quote);
+                spawnFX('✨');
+            });
+
+            // 切換月份與新增月份
+            addMonthBtn.addEventListener('click', () => {
+                const input = prompt('請輸入想新增的「年份-月份」（例如：2027-01）：', '2027-01');
+                if (!input) return;
+                const trimmed = input.trim();
+                if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(trimmed)) {
+                    showToast('格式不正確喔！請輸入像 2027-01 的格式', true);
+                    return;
+                }
+                if (!data.months[trimmed]) {
+                    const prev = data.months[data.currentMonth];
+                    data.months[trimmed] = {
+                        budget: prev ? prev.budget : 12000,
+                        fixed: prev ? JSON.parse(JSON.stringify(prev.fixed)) : [],
+                        records: [],
+                        completedDays: []
+                    };
+                }
+                data.currentMonth = trimmed;
+                save();
+                renderMonthOptions();
+                renderAll();
+                showToast(`已切換至 ${trimmed} 帳本！📅`);
+            });
+
+            monthSelect.addEventListener('change', () => {
+                data.currentMonth = monthSelect.value;
+                save();
+                renderAll();
+            });
+
+            monthBudgetInput.addEventListener('input', () => {
+                data.months[data.currentMonth].budget = Math.max(0, parseFloat(monthBudgetInput.value) || 0);
+                save();
+                renderAll();
+            });
+
+            daySelect.addEventListener('change', () => renderAll());
+
+            // 新增固定開銷
+            addFixedBtn.addEventListener('click', () => {
+                const name = fixedNameInput.value.trim();
+                const amount = Math.round(parseFloat(fixedAmountInput.value));
+                if (!name || isNaN(amount) || amount <= 0) {
+                    showToast('請輸入固定開銷名稱與正確金額喔！', true);
+                    return;
+                }
+                data.months[data.currentMonth].fixed.push({ id: Date.now(), name, amount });
+                fixedNameInput.value = '';
+                fixedAmountInput.value = '';
+                save();
+                renderAll();
+                showToast(`已新增固定開銷「${name}」NT$ ${amount.toLocaleString()} 📌`);
+            });
+
+            // 新增單筆日常花費
+            addExpenseBtn.addEventListener('click', () => {
+                const day = parseInt(daySelect.value, 10);
+                const catId = catSelect.value;
+                const note = noteInput.value.trim() || '日常消費';
+                const amount = Math.round(parseFloat(amountInput.value));
+
+                if (isNaN(amount) || amount <= 0) {
+                    showToast('請輸入正確的花費金額喔！💰', true);
+                    return;
+                }
+
+                const cur = data.months[data.currentMonth];
+                cur.records.push({ id: Date.now(), day, catId, note, amount });
+                noteInput.value = '';
+                amountInput.value = '';
+                save();
+
+                const dailyLimit = getDailyLimit(cur);
+                const daySpent = getDaySpent(cur, day);
+
+                renderAll();
+
+                // 檢查是否超過每日花費上限！
+                if (dailyLimit > 0 && daySpent > dailyLimit) {
+                    const sadMsg = sadQuotes[Math.floor(Math.random() * sadQuotes.length)];
+                    setPigMood('sad', `${day} 日已花 NT$ ${daySpent.toLocaleString()}（超過上限 NT$ ${dailyLimit.toLocaleString()}）！${sadMsg}`);
+                    showToast(`⚠️ 警告！${day} 日已超過每日上限 NT$ ${(daySpent - dailyLimit).toLocaleString()}！小豬哭哭了`, true);
+                } else {
+                    setPigMood('happy', `記好囉！${day} 日目前花費 NT$ ${daySpent.toLocaleString()}，還在每日上限內，主人超棒的！🧡`);
+                    showToast(`已記錄 ${day} 日花費 NT$ ${amount.toLocaleString()} ✨`);
+                }
+            });
+
+            // 完成今日省錢任務，餵食小豬長大！
+            claimMissionBtn.addEventListener('click', () => {
+                const cur = data.months[data.currentMonth];
+                const day = parseInt(daySelect.value, 10);
+                if (!cur.completedDays) cur.completedDays = [];
+
+                const dailyLimit = getDailyLimit(cur);
+                const daySpent = getDaySpent(cur, day);
+
+                if (daySpent > dailyLimit && dailyLimit > 0) {
+                    setPigMood('sad', sadQuotes[Math.floor(Math.random() * sadQuotes.length)]);
+                    showToast('⚠️ 超過每日上限囉，需要多加留意！', true);
+                    return;
+                }
+
+                if (cur.completedDays.includes(day)) return;
+                cur.completedDays.push(day);
+
+                // 小豬經驗值與升級
+                data.pig.exp += 1;
+                if (data.pig.exp >= 3) {
+                    data.pig.level += 1;
+                    data.pig.exp = 0;
+                    showToast(`🎊 恭喜！小豬升級到 Lv.${data.pig.level} 啦！`);
+                } else {
+                    showToast(`✅ 完成 ${day} 日省錢任務！小豬經驗值 +1 💖`);
+                }
+
+                save();
+                updatePigLevelUI();
+                const happyMsg = happyQuotes[Math.floor(Math.random() * happyQuotes.length)];
+                setPigMood('happy', happyMsg);
+                renderAll();
+            });
+
+            function getFixedTotal(cur) {
+                return cur.fixed.reduce((sum, f) => sum + f.amount, 0);
+            }
+
+            function getDailyLimit(cur) {
+                const disposable = Math.max(0, cur.budget - getFixedTotal(cur));
+                return Math.floor(disposable / 30);
+            }
+
+            function getDaySpent(cur, day) {
+                return cur.records.filter(r => r.day === day).reduce((sum, r) => sum + r.amount, 0);
+            }
+
+            // 核心畫面渲染
+            function renderAll() {
+                const mKey = data.currentMonth;
+                const cur = data.months[mKey];
+                const [y, m] = mKey.split('-');
+                const selectedDay = parseInt(daySelect.value, 10);
+
+                if (document.activeElement !== monthBudgetInput) {
+                    monthBudgetInput.value = cur.budget;
+                }
+
+                const fixedTotal = getFixedTotal(cur);
+                const disposable = Math.max(0, cur.budget - fixedTotal);
+                const dailyLimit = Math.floor(disposable / 30);
+                const daySpent = getDaySpent(cur, selectedDay);
+
+                // 更新固定開銷標籤
+                fixedTags.innerHTML = '';
+                cur.fixed.forEach(item => {
+                    const tag = document.createElement('span');
+                    tag.className = 'fixed-tag';
+                    tag.innerHTML = `${item.name}：NT$ ${item.amount.toLocaleString()} <button type="button" title="刪除">✕</button>`;
+                    tag.querySelector('button').addEventListener('click', () => {
+                        cur.fixed = cur.fixed.filter(f => f.id !== item.id);
+                        save();
+                        renderAll();
+                    });
+                    fixedTags.appendChild(tag);
+                });
+
+                totalFixedEl.textContent = `NT$ ${fixedTotal.toLocaleString()}`;
+                disposableEl.textContent = `NT$ ${disposable.toLocaleString()}`;
+                dailyLimitEl.textContent = `NT$ ${dailyLimit.toLocaleString()} / 天`;
+
+                // 更新小豬任務區資訊
+                checkDayLabel.textContent = selectedDay;
+                checkDaySpentEl.textContent = `NT$ ${daySpent.toLocaleString()}`;
+                checkDayLimitEl.textContent = `NT$ ${dailyLimit.toLocaleString()}`;
+
+                const isDone = (cur.completedDays || []).includes(selectedDay);
+                if (daySpent > dailyLimit && dailyLimit > 0) {
+                    claimMissionBtn.disabled = true;
+                    claimMissionBtn.textContent = '⚠️ 今日已超過上限';
+                } else if (isDone) {
+                    claimMissionBtn.disabled = true;
+                    claimMissionBtn.textContent = `✨ ${selectedDay} 日任務已完成`;
+                } else {
+                    claimMissionBtn.disabled = false;
+                    claimMissionBtn.textContent = `✅ 完成 ${selectedDay} 日省錢任務 (+1 餵食)`;
+                }
+
+                // 統計總花費與各類別花費
+                let dailyRecordsTotal = 0;
+                const catTotals = {};
+                categories.forEach(c => catTotals[c.id] = 0);
+                catTotals.fixed = fixedTotal;
+
+                cur.records.forEach(r => {
+                    dailyRecordsTotal += r.amount;
+                    if (catTotals[r.catId] !== undefined) catTotals[r.catId] += r.amount;
+                });
+                const grandTotalSpent = fixedTotal + dailyRecordsTotal;
+
+                // 渲染左側分類統計
+                catSummaryList.innerHTML = '';
+                categories.forEach(cat => {
+                    const spent = catTotals[cat.id];
+                    const pct = grandTotalSpent > 0 ? Math.round((spent / grandTotalSpent) * 100) : 0;
+                    const div = document.createElement('div');
+                    div.className = 'cat-stat-item';
+                    div.innerHTML = `
+                        <div class="cat-stat-top">
+                            <span>${cat.name}</span>
+                            <div>
+                                <span style="color:#FF7B54;">NT$ ${spent.toLocaleString()}</span>
+                                <span class="cat-pct">${pct}%</span>
+                            </div>
+                        </div>
+                        <div class="mini-track"><div class="mini-fill" style="width:${pct}%; background:${cat.color};"></div></div>
+                    `;
+                    catSummaryList.appendChild(div);
+                });
+
+                // 渲染右側逐日花費明細
+                const sorted = [...cur.records].sort((a, b) => a.day - b.day || b.id - a.id);
+                recordCountTag.textContent = `共 ${sorted.length} 筆`;
+                recordsList.innerHTML = '';
+
+                if (sorted.length === 0) {
+                    recordsList.innerHTML = `<div class="empty-state">這個月還沒有日常記帳喔，快記下第一筆吧！✏️</div>`;
+                } else {
+                    sorted.forEach(rec => {
+                        const catObj = categories.find(c => c.id === rec.catId) || categories[1];
+                        const isOver = dailyLimit > 0 && getDaySpent(cur, rec.day) > dailyLimit;
+                        const row = document.createElement('div');
+                        row.className = `record-item ${isOver ? 'over-limit' : ''}`;
+                        row.innerHTML = `
+                            <div class="rec-left">
+                                <span class="day-badge">${rec.day} 日</span>
+                                <div class="rec-info">
+                                    <span class="rec-cat">${catObj.name} ${isOver ? '⚠️' : ''}</span>
+                                    <span class="rec-note">${rec.note}</span>
+                                </div>
+                            </div>
+                            <div class="rec-right">
+                                <span class="rec-amount">- NT$ ${rec.amount.toLocaleString()}</span>
+                                <button type="button" class="btn-del" title="刪除">✕</button>
+                            </div>
+                        `;
+                        row.querySelector('.btn-del').addEventListener('click', () => {
+                            cur.records = cur.records.filter(r => r.id !== rec.id);
+                            save();
+                            renderAll();
+                            showToast('已刪除該筆紀錄 🗑️');
+                        });
+                        recordsList.appendChild(row);
+                    });
+                }
+
+                // 月底結算看板
+                const remain = cur.budget - grandTotalSpent;
+                settlementTitle.textContent = `🏁 ${y} 年 ${parseInt(m, 10)} 月 月底財務結算報告`;
+                sumBudgetEl.textContent = `NT$ ${cur.budget.toLocaleString()}`;
+                sumFixedEl.textContent = `NT$ ${fixedTotal.toLocaleString()}`;
+                sumSpentEl.textContent = `NT$ ${grandTotalSpent.toLocaleString()}`;
+                if (remain >= 0) {
+                    sumRemainEl.textContent = `NT$ ${remain.toLocaleString()}`;
+                    sumRemainEl.className = 'metric-value remain-ok';
+                } else {
+                    sumRemainEl.textContent = `超支 NT$ ${Math.abs(remain).toLocaleString()}`;
+                    sumRemainEl.className = 'metric-value remain-over';
+                }
+            }
+
+            // 複製結算報表
+            copyReportBtn.addEventListener('click', () => {
+                const mKey = data.currentMonth;
+                const cur = data.months[mKey];
+                const fixedTotal = getFixedTotal(cur);
+                const dailyTotal = cur.records.reduce((s, r) => s + r.amount, 0);
+                const grandTotal = fixedTotal + dailyTotal;
+                const remain = cur.budget - grandTotal;
+
+                const text = [
+                    `【🐷 ${mKey} 小豬撲滿結算報告】`,
+                    `💰 本月總生活費：NT$ ${cur.budget.toLocaleString()}`,
+                    `📌 固定開銷合計：NT$ ${fixedTotal.toLocaleString()}`,
+                    `🎯 每日花費上限：NT$ ${getDailyLimit(cur).toLocaleString()} / 天`,
+                    `💸 本月總共花費：NT$ ${grandTotal.toLocaleString()}`,
+                    `🐷 月底剩餘金額：${remain >= 0 ? 'NT$ ' + remain.toLocaleString() : '超支 NT$ ' + Math.abs(remain).toLocaleString()}`,
+                    `🏆 小豬目前等級：Lv.${data.pig.level}`
+                ].join('\n');
+
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('已複製本月結算報告！📝🧡');
+                });
+            });
+
+            function showToast(msg, isWarn = false) {
+                toastMsg.textContent = msg;
+                toastMsg.className = `toast-msg ${isWarn ? 'warn' : ''}`;
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastMsg.classList.add('hidden');
+                }, 2600);
+            }
+
+            initDropdowns();
+            renderMonthOptions();
+            updatePigLevelUI();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
